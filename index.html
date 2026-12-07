@@ -21,30 +21,94 @@ button:hover{border-color:var(--ac)}button.on{background:var(--ac);color:var(--b
 .bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
 #exp{margin-top:10px;padding:10px;border-left:4px solid var(--ac);background:var(--acbg);border-radius:6px}
 .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem;flex-wrap:wrap;gap:6px}
-</style></head><body><main>
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;margin:.6em 0 !important}
+.def{margin:12px 0}.def li{margin:.55em 0}
+</style>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script></head><body><main>
 <h1>具身智能 · Embodied AI<br><span style="font-size:1.1rem" class="sub">Mathematical foundations &amp; reinforcement learning</span></h1>
 <p>Embodied AI studies agents that have a <b>body</b> (a robot arm, a legged robot, a drone) and learn by <b>sensing, acting and getting feedback</b> in the physical world. The core loop is: observe → decide → act → the world changes → observe again. That loop is exactly what reinforcement learning (RL) formalises, and the body and world are described by geometry and dynamics.</p>
 
 <h2>1. What math to learn (suggested order)</h2>
 <div class="grid">
-<div class="card"><h3>① Linear algebra</h3><small>States, sensors, neural nets</small><ul><li>Vectors, norms, dot product</li><li>Matrices, rank, inverse, eigen/SVD</li><li>Positive definite matrices, projections</li></ul><span class="f">Ax = λx · A = UΣVᵀ</span></div>
-<div class="card"><h3>② Calculus &amp; optimization</h3><small>How learning happens</small><ul><li>Gradient, Jacobian, Hessian, chain rule</li><li>Gradient descent, SGD, Adam</li><li>Convexity, Lagrange multipliers</li></ul><span class="f">θ ← θ − η∇L(θ)</span></div>
-<div class="card"><h3>③ Probability &amp; statistics</h3><small>Noise, uncertainty, estimation</small><ul><li>Random variables, expectation, variance</li><li>Bayes, Gaussians, MLE</li><li>KL divergence, Markov property</li></ul><span class="f">P(A|B)=P(B|A)P(A)/P(B)</span></div>
-<div class="card"><h3>④ Geometry &amp; kinematics</h3><small>Describing the body</small><ul><li>Rotations SO(3), poses SE(3)</li><li>Quaternions, Euler angles</li><li>Forward / inverse kinematics, Jacobian</li></ul><span class="f">T = [R t; 0 1]</span></div>
-<div class="card"><h3>⑤ Dynamics &amp; control</h3><small>How the body moves</small><ul><li>ODEs, state space, stability</li><li>PID, LQR, MPC</li><li>Lagrangian mechanics</li></ul><span class="f">ẋ = Ax + Bu · M(q)q̈ + C q̇ + g = τ</span></div>
-<div class="card"><h3>⑥ Reinforcement learning</h3><small>Learning behaviour from reward</small><ul><li>MDPs, return, Bellman equations</li><li>Q-learning, policy gradient, actor-critic, PPO</li><li>Exploration, sim-to-real</li></ul><span class="f">G = Σ γᵗ rₜ</span></div>
+<div class="card"><h3>① Linear algebra</h3><small>States, sensors, neural nets</small><ul><li>Vectors, norms, dot product</li><li>Matrices, rank, inverse, eigen/SVD</li><li>Positive definite matrices, projections</li></ul><span class="f">\(A\mathbf v=\lambda\mathbf v,\;\; A=U\Sigma V^\top\)</span></div>
+<div class="card"><h3>② Calculus &amp; optimization</h3><small>How learning happens</small><ul><li>Gradient, Jacobian, Hessian, chain rule</li><li>Gradient descent, SGD, Adam</li><li>Convexity, Lagrange multipliers</li></ul><span class="f">\(\theta\leftarrow\theta-\eta\,\nabla L(\theta)\)</span></div>
+<div class="card"><h3>③ Probability &amp; statistics</h3><small>Noise, uncertainty, estimation</small><ul><li>Random variables, expectation, variance</li><li>Bayes, Gaussians, MLE</li><li>KL divergence, Markov property</li></ul><span class="f">\(P(A\mid B)=\dfrac{P(B\mid A)\,P(A)}{P(B)}\)</span></div>
+<div class="card"><h3>④ Geometry &amp; kinematics</h3><small>Describing the body</small><ul><li>Rotations SO(3), poses SE(3)</li><li>Quaternions, Euler angles</li><li>Forward / inverse kinematics, Jacobian</li></ul><span class="f">\(T=\begin{bmatrix}R&\mathbf t\\\mathbf 0^\top&1\end{bmatrix}\)</span></div>
+<div class="card"><h3>⑤ Dynamics &amp; control</h3><small>How the body moves</small><ul><li>ODEs, state space, stability</li><li>PID, LQR, MPC</li><li>Lagrangian mechanics</li></ul><span class="f">\(\dot{\mathbf x}=A\mathbf x+B\mathbf u\)</span></div>
+<div class="card"><h3>⑥ Reinforcement learning</h3><small>Learning behaviour from reward</small><ul><li>MDPs, return, Bellman equations</li><li>Q-learning, policy gradient, actor-critic, PPO</li><li>Exploration, sim-to-real</li></ul><span class="f">\(G=\sum_{t}\gamma^{t}r_t\)</span></div>
 </div>
 <p class="sub">Later extras: information theory, Kalman/particle filters, SLAM, optimal control, and deep-learning theory (transformers, diffusion policies).</p>
+
+<h2>Basic definitions for each topic</h2>
+<div class="card def"><h3>① Linear algebra</h3><ul>
+<li><b>Vector.</b> An ordered list of numbers, \(\mathbf x=(x_1,\dots,x_n)^\top\in\mathbb R^n\), e.g. a robot's joint angles.</li>
+<li><b>Dot product.</b> \(\mathbf a\cdot\mathbf b=\sum_{i=1}^n a_ib_i=\|\mathbf a\|\,\|\mathbf b\|\cos\theta\). It is zero exactly when the vectors are orthogonal.</li>
+<li><b>Norm.</b> The length of a vector: \(\|\mathbf x\|_2=\sqrt{x_1^2+\cdots+x_n^2}\) (Euclidean) and \(\|\mathbf x\|_1=\sum_i|x_i|\) (Manhattan). Example: \(\|(3,4)\|_2=5\).</li>
+<li><b>Matrix and matrix-vector product.</b> An \(m\times n\) array of numbers that represents a linear map:
+\[\begin{bmatrix}a&b\\c&d\end{bmatrix}\begin{bmatrix}x\\y\end{bmatrix}=\begin{bmatrix}ax+by\\cx+dy\end{bmatrix}\]</li>
+<li><b>Determinant and trace</b> (2×2 case). \(\det A=ad-bc\) and \(\operatorname{tr}A=a+d\). If \(\det A=0\), then \(A\) collapses space and has no inverse.</li>
+<li><b>Rank.</b> The number of linearly independent columns (equivalently rows) of \(A\). Always \(\operatorname{rank}A\le\min(m,n)\); a square \(n\times n\) matrix is invertible iff its rank is \(n\).</li>
+<li><b>Eigenvalue and eigenvector.</b> \(A\mathbf v=\lambda\mathbf v\) with \(\mathbf v\neq\mathbf 0\). The eigenvalues sum to \(\operatorname{tr}A\) and multiply to \(\det A\).</li>
+<li><b>SVD.</b> \(A=U\Sigma V^\top\), where \(U,V\) are orthogonal and \(\Sigma\) is diagonal with singular values \(\sigma_1\ge\sigma_2\ge\dots\ge0\).</li>
+<li><b>Orthogonal matrix.</b> \(Q^\top Q=I\); it preserves lengths and angles (rotations are orthogonal).</li></ul></div>
+<div class="card def"><h3>② Calculus &amp; optimization</h3><ul>
+<li><b>Derivative.</b> \(f'(x)=\lim_{h\to0}\dfrac{f(x+h)-f(x)}{h}\), with power rule \((x^n)'=nx^{n-1}\).</li>
+<li><b>Partial derivative.</b> \(\partial f/\partial x_i\): differentiate in \(x_i\), holding the other variables fixed.</li>
+<li><b>Gradient.</b> \(\nabla f=\left(\dfrac{\partial f}{\partial x_1},\dots,\dfrac{\partial f}{\partial x_n}\right)^\top\), which points in the direction of steepest increase.</li>
+<li><b>Jacobian</b> of \(\mathbf f:\mathbb R^n\to\mathbb R^m\) (shown for \(n=m=2\)):
+\[J=\begin{bmatrix}\dfrac{\partial f_1}{\partial x_1}&\dfrac{\partial f_1}{\partial x_2}\\[2mm]\dfrac{\partial f_2}{\partial x_1}&\dfrac{\partial f_2}{\partial x_2}\end{bmatrix}\]</li>
+<li><b>Hessian.</b> The matrix of second derivatives, \(H_{ij}=\dfrac{\partial^2 f}{\partial x_i\,\partial x_j}\).</li>
+<li><b>Chain rule.</b> \(\dfrac{d}{dx}f(g(x))=f'(g(x))\,g'(x)\); backpropagation is this rule applied layer by layer.</li>
+<li><b>Gradient descent.</b> \(\theta\leftarrow\theta-\eta\nabla L(\theta)\), where \(\eta&gt;0\) is the learning rate.</li>
+<li><b>Convex function.</b> \(f(\lambda x+(1-\lambda)y)\le\lambda f(x)+(1-\lambda)f(y)\) for all \(\lambda\in[0,1]\); any local minimum is global.</li>
+<li><b>Lagrange multipliers.</b> To minimise \(f\) subject to \(g(\mathbf x)=0\), solve \(\nabla f=\lambda\nabla g\).</li></ul></div>
+<div class="card def"><h3>③ Probability &amp; statistics</h3><ul>
+<li><b>Expectation.</b> \(E[X]=\sum_x x\,P(X=x)\) (an integral for continuous \(X\)).</li>
+<li><b>Variance.</b> \(\operatorname{Var}(X)=E\big[(X-E[X])^2\big]=E[X^2]-E[X]^2\); the standard deviation is \(\sigma=\sqrt{\operatorname{Var}X}\).</li>
+<li><b>Covariance.</b> \(\operatorname{Cov}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]\); it is 0 for independent variables.</li>
+<li><b>Conditional probability and Bayes.</b> \(P(A\mid B)=\dfrac{P(A\cap B)}{P(B)}=\dfrac{P(B\mid A)P(A)}{P(B)}\).</li>
+<li><b>Gaussian.</b> \(X\sim\mathcal N(\mu,\sigma^2)\) has density \(p(x)=\dfrac{1}{\sqrt{2\pi\sigma^2}}\,e^{-\frac{(x-\mu)^2}{2\sigma^2}}\).</li>
+<li><b>Maximum likelihood.</b> \(\hat\theta=\arg\max_\theta\sum_{i}\log p(x_i\mid\theta)\).</li>
+<li><b>KL divergence.</b> \(D_{\mathrm{KL}}(p\,\|\,q)=\sum_x p(x)\log\dfrac{p(x)}{q(x)}\ge 0\).</li>
+<li><b>Markov property.</b> \(P(s_{t+1}\mid s_t,s_{t-1},\dots,s_0)=P(s_{t+1}\mid s_t)\).</li></ul></div>
+<div class="card def"><h3>④ Geometry &amp; kinematics</h3><ul>
+<li><b>Pose and degrees of freedom (DOF).</b> A pose is position plus orientation; DOF is the number of independent numbers needed to describe it.</li>
+<li><b>2D rotation.</b>
+\[R(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{bmatrix}\]</li>
+<li><b>3D rotation group.</b> \(SO(3)=\{R\in\mathbb R^{3\times3}:R^\top R=I,\ \det R=+1\}\), with 3 DOF.</li>
+<li><b>Rigid transform (homogeneous matrix).</b> \(SE(3)\) has 6 DOF:
+\[T=\begin{bmatrix}R&\mathbf t\\\mathbf 0^\top&1\end{bmatrix},\qquad \begin{bmatrix}\mathbf p'\\1\end{bmatrix}=T\begin{bmatrix}\mathbf p\\1\end{bmatrix}\iff \mathbf p'=R\mathbf p+\mathbf t\]</li>
+<li><b>Unit quaternion.</b> \(q=(w,x,y,z)\) with \(w^2+x^2+y^2+z^2=1\) represents a rotation without gimbal lock.</li>
+<li><b>Forward kinematics</b> of a planar 2-link arm: \(x=l_1\cos\theta_1+l_2\cos(\theta_1+\theta_2)\), \(y=l_1\sin\theta_1+l_2\sin(\theta_1+\theta_2)\). <b>Inverse kinematics</b> solves for \(\theta_1,\theta_2\) given \((x,y)\).</li>
+<li><b>Velocity kinematics.</b> \(\mathbf v=J(\mathbf q)\,\dot{\mathbf q}\), where \(J\) is the Jacobian of the forward kinematics.</li></ul></div>
+<div class="card def"><h3>⑤ Dynamics &amp; control</h3><ul>
+<li><b>State-space model.</b> \(\dot{\mathbf x}=f(\mathbf x,\mathbf u)\); the linear case is \(\dot{\mathbf x}=A\mathbf x+B\mathbf u\).</li>
+<li><b>Newton's law and spring-mass-damper.</b> \(F=ma\); \(m\ddot x+c\dot x+kx=u\), with natural frequency \(\omega_n=\sqrt{k/m}\).</li>
+<li><b>Stability.</b> For \(\dot x=ax\), \(x(t)=x_0e^{at}\), which decays iff \(a\lt 0\). For \(\dot{\mathbf x}=A\mathbf x\), stable iff every eigenvalue satisfies \(\operatorname{Re}\lambda\lt0\).</li>
+<li><b>Euler integration.</b> \(x_{k+1}=x_k+\Delta t\,\dot x_k\) (first-order accurate).</li>
+<li><b>PID control.</b> With error \(e=x_{\mathrm{ref}}-x\): \(u=K_p e+K_i\!\int e\,dt+K_d\dot e\).</li>
+<li><b>LQR.</b> Minimise \(J=\int_0^\infty(\mathbf x^\top Q\mathbf x+\mathbf u^\top R\mathbf u)\,dt\); the optimal law is \(\mathbf u=-K\mathbf x\).</li>
+<li><b>Lagrangian mechanics.</b> \(L=T-V\) gives the manipulator equation \(M(\mathbf q)\ddot{\mathbf q}+C(\mathbf q,\dot{\mathbf q})\dot{\mathbf q}+\mathbf g(\mathbf q)=\boldsymbol\tau\).</li></ul></div>
+<div class="card def"><h3>⑥ Reinforcement learning</h3><ul>
+<li><b>MDP.</b> \((\mathcal S,\mathcal A,P,R,\gamma)\): states, actions, transition probabilities \(P(s'\mid s,a)\), reward function, discount factor \(\gamma\in[0,1)\).</li>
+<li><b>Policy.</b> \(\pi(a\mid s)\), the probability of taking action \(a\) in state \(s\).</li>
+<li><b>Return.</b> \(G_t=\sum_{k=0}^{\infty}\gamma^k\,r_{t+k+1}\).</li>
+<li><b>Value functions.</b> \(V^\pi(s)=E_\pi[G_t\mid s_t=s]\), \(Q^\pi(s,a)=E_\pi[G_t\mid s_t=s,a_t=a]\); the advantage is \(A^\pi=Q^\pi-V^\pi\).</li>
+<li><b>Bellman optimality.</b>
+\[V^*(s)=\max_a\sum_{s'}P(s'\mid s,a)\big[r+\gamma V^*(s')\big]\]</li>
+<li><b>Q-learning update.</b> \(Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\big]\).</li>
+<li><b>Policy gradient.</b> \(\nabla_\theta J=E\big[\nabla_\theta\log\pi_\theta(a\mid s)\,A(s,a)\big]\).</li>
+<li><b>\(\varepsilon\)-greedy exploration.</b> With probability \(1-\varepsilon\) take \(\arg\max_a Q(s,a)\), otherwise a random action.</li></ul></div>
 
 <h2>2. Reinforcement learning in 5 minutes</h2>
 <div class="card">
 <p><b>Setup.</b> An agent in state <code>s</code> takes action <code>a</code>, the environment returns reward <code>r</code> and next state <code>s′</code>. This is a <b>Markov decision process</b> (S, A, P, R, γ). The goal is a policy π(a|s) that maximises the expected discounted return.</p>
-<span class="f">G_t = r_t + γ r_{t+1} + γ² r_{t+2} + …  (0 ≤ γ &lt; 1)</span>
-<p><b>Value functions.</b> V<sup>π</sup>(s) = E[G | s], Q<sup>π</sup>(s,a) = E[G | s,a]. They obey the <b>Bellman equations</b>:</p>
-<span class="f">V*(s) = max_a Σ_{s′} P(s′|s,a) [ r + γ V*(s′) ]</span>
+<span class="f">\(G_t=r_t+\gamma r_{t+1}+\gamma^2r_{t+2}+\cdots\),  (0 ≤ γ &lt; 1)</span>
+<p><b>Value functions.</b> \(V^\pi(s)=E[G\mid s]\) and \(Q^\pi(s,a)=E[G\mid s,a]\). They obey the <b>Bellman equations</b>:</p>
+<span class="f">\(V^*(s)=\max_a\sum_{s'}P(s'\mid s,a)\big[r+\gamma V^*(s')\big]\)</span>
 <p><b>Main algorithm families.</b></p>
-<ul><li><b>Value-based</b> (Q-learning, DQN): <code>Q(s,a) ← Q + α [ r + γ max Q(s′,·) − Q ]</code>. Off-policy.</li>
-<li><b>Policy-gradient</b> (REINFORCE): <code>∇J = E[ ∇log π(a|s) · A(s,a) ]</code>.</li>
+<ul><li><b>Value-based</b> (Q-learning, DQN): \(Q(s,a)\leftarrow Q+\alpha\big[r+\gamma\max_{a'}Q(s',a')-Q\big]\). Off-policy.</li>
+<li><b>Policy-gradient</b> (REINFORCE): \(\nabla J=E\big[\nabla\log\pi(a\mid s)\,A(s,a)\big]\).</li>
 <li><b>Actor-critic</b> (A2C, SAC, PPO): actor = policy, critic = value estimate. PPO clips the probability ratio so each update stays small; it is the workhorse for robot locomotion.</li>
 <li><b>Model-based / MPC</b>: learn or use a dynamics model and plan.</li></ul>
 <p><b>Why embodiment makes it hard.</b> Real robots are slow and fragile, so we train in simulation and use <b>domain randomization</b> to transfer to reality (sim-to-real). Rewards are sparse, states are only partially observed, and safety matters.</p>
@@ -73,11 +137,11 @@ C:[["A matrix Q is orthogonal if","QᵀQ = I",["Q = Qᵀ always","det Q = 0","ev
 ["The Jacobian of a robot arm maps","joint velocities to end-effector velocity",["torques to positions","pose to joint angles","rewards to actions"],"v = J(q) q̇."],
 ["PCA directions are","top eigenvectors of the covariance matrix",["random unit vectors","rows of the identity","the smallest singular vectors"],"They capture the directions of greatest variance."]],
 G:[r=>{const a=[ri(r,1,5),ri(r,-3,4),ri(r,1,4)],b=[ri(r,1,5),ri(r,-3,4),ri(r,1,4)];return nm(`Compute a·b for a = (${a}) and b = (${b}).`,a[0]*b[0]+a[1]*b[1]+a[2]*b[2],[a[0]*b[0]+a[1]*b[1]-a[2]*b[2],a[0]+b[0]+a[1]+b[1]+a[2]+b[2]],"Sum of component products.")},
-r=>{const[a,b,c,d]=[1,2,3,4].map(()=>ri(r,-3,5));return nm(`Determinant of [[${a}, ${b}], [${c}, ${d}]]?`,a*d-b*c,[a*d+b*c,a*d,b*c],"det = ad − bc.")},
-r=>{const[a,b,c,d,x,y]=[1,2,3,4,5,6].map(()=>ri(r,-2,4));return mc(`Compute A v for A = [[${a}, ${b}], [${c}, ${d}]], v = (${x}, ${y}).`,V(a*x+b*y,c*x+d*y),[V(a*x+c*y,b*x+d*y),V(a*y+b*x,c*y+d*x),V(c*x+d*y,a*x+b*y)],"Each output entry is a row dotted with v.")},
+r=>{const[a,b,c,d]=[1,2,3,4].map(()=>ri(r,-3,5));return nm(`Determinant of \\(\\begin{bmatrix}${a}&${b}\\\\${c}&${d}\\end{bmatrix}\\)?`,a*d-b*c,[a*d+b*c,a*d,b*c],"det = ad − bc.")},
+r=>{const[a,b,c,d,x,y]=[1,2,3,4,5,6].map(()=>ri(r,-2,4));return mc(`Compute \\(A\\mathbf v\\) for \\(A=\\begin{bmatrix}${a}&${b}\\\\${c}&${d}\\end{bmatrix}\\) and \\(\\mathbf v=(${x},${y})^\\top\\).`,V(a*x+b*y,c*x+d*y),[V(a*x+c*y,b*x+d*y),V(a*y+b*x,c*y+d*x),V(c*x+d*y,a*x+b*y)],"Each output entry is a row dotted with v.")},
 r=>{const k=ri(r,1,8);return nm(`Euclidean norm of the vector (${3*k}, ${4*k})?`,5*k,[7*k,25*k*k,k],"√(9k²+16k²) = 5k.")},
-r=>{const[a,b,c,d]=[1,2,3,4].map(()=>ri(r,-3,6));return nm(`Sum of the eigenvalues of [[${a}, ${b}], [${c}, ${d}]]?`,a+d,[a*d-b*c,a*d,b+c],"Sum of eigenvalues = trace.")},
-r=>{const a=ri(r,1,4),b=ri(r,1,4),k=ri(r,2,4);return nm(`Rank of [[${a}, ${b}], [${k*a}, ${k*b}]]?`,1,[],"Row 2 is a multiple of row 1.")},
+r=>{const[a,b,c,d]=[1,2,3,4].map(()=>ri(r,-3,6));return nm(`Sum of the eigenvalues of \\(\\begin{bmatrix}${a}&${b}\\\\${c}&${d}\\end{bmatrix}\\)?`,a+d,[a*d-b*c,a*d,b+c],"Sum of eigenvalues = trace.")},
+r=>{const a=ri(r,1,4),b=ri(r,1,4),k=ri(r,2,4);return nm(`Rank of \\(\\begin{bmatrix}${a}&${b}\\\\${k*a}&${k*b}\\end{bmatrix}\\)?`,1,[],"Row 2 is a multiple of row 1.")},
 r=>{const a=ri(r,-4,6),b=ri(r,-4,6);return nm(`Largest eigenvalue of the diagonal matrix diag(${a}, ${b})?`,Math.max(a,b),[Math.min(a,b),a+b,a*b],"Eigenvalues of a diagonal matrix are its diagonal entries.")}]},
 {n:"Calculus & optimization",
 C:[["The gradient ∇f points in the direction of","steepest ascent of f",["steepest descent of f","zero change of f","the nearest minimum"],"Gradient descent moves along −∇f."],
@@ -169,8 +233,8 @@ T.forEach((t,k)=>{const b=document.createElement("button");b.textContent=t.n;b.o
 function start(k){cur=k;[...tabs.children].forEach((b,i)=>b.classList.toggle("on",i==k));const r=rng(Date.now());Q=bank(k).sort(()=>r()-.5);idx=0;score=0;show()}
 function show(){if(idx>=100){box.innerHTML=`<h3>${T[cur].n}: finished</h3><p>Score: <b>${score} / 100</b> (${score}%)</p><button onclick="start(${cur})">Try again (new order)</button>`;return}
 done=false;const q=Q[idx];box.innerHTML=`<div class="meta"><span>${T[cur].n}: question ${idx+1} / 100</span><span>Score ${score}</span></div><div class="bar"><i style="width:${idx}%"></i></div><p><b></b></p><div id="os"></div><div id="exp" hidden></div><p><button id="nx" hidden>Next ›</button></p>`;
-box.querySelector("b").textContent=q.q;const os=box.querySelector("#os");
-q.opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>pickOpt(b,o);os.appendChild(b)})}
+box.querySelector("b").innerHTML=q.q.replace(/&/g,"&amp;").replace(/</g,"&lt;");const os=box.querySelector("#os");
+q.opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>pickOpt(b,o);os.appendChild(b)});if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([box])}
 function pickOpt(b,o){if(done)return;done=true;const q=Q[idx];if(o===q.c)score++;[...box.querySelectorAll(".opt")].forEach(x=>{if(x.textContent===q.c)x.classList.add("right");else if(x===b)x.classList.add("wrong")});const e=box.querySelector("#exp");e.hidden=false;e.textContent=(o===q.c?"Correct. ":"Not quite. ")+q.e;const n=box.querySelector("#nx");n.hidden=false;n.textContent=idx==99?"Finish":"Next ›";n.onclick=()=>{idx++;show()}}
 box.innerHTML='<p class="sub">Pick a topic above to start its 100-question quiz.</p>';
 </script></body></html>
