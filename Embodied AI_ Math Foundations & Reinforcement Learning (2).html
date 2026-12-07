@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Embodied AI: Math Foundations & Reinforcement Learning</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#62625c;--card:#fff;--bd:#dcdcd2;--ac:#0f6e56;--acbg:#e3f3ed;--ok:#1a7f37;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ecece6;--mut:#a3a39b;--card:#222220;--bd:#3a3a36;--ac:#5dcaa5;--acbg:#1c332b;--ok:#6fd48a;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2.2em;border-bottom:2px solid var(--ac);padding-bottom:.2em}h3{margin:.2em 0}
+.sub{color:var(--mut)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.card small{color:var(--mut)}code,.f{font-family:ui-monospace,Menlo,monospace;background:var(--acbg);padding:1px 6px;border-radius:5px;font-size:.92em}
+.f{display:block;margin:6px 0;padding:6px 10px;overflow-x:auto}
+ul{padding-left:1.2em;margin:.4em 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button{font:inherit;cursor:pointer;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px}
+button:hover{border-color:var(--ac)}button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.opt{display:block;width:100%;text-align:left;margin:7px 0}
+.opt.right{border-color:var(--ok);background:var(--acbg)}.opt.wrong{border-color:var(--bad)}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
+#exp{margin-top:10px;padding:10px;border-left:4px solid var(--ac);background:var(--acbg);border-radius:6px}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem;flex-wrap:wrap;gap:6px}
+</style></head><body><main>
+<h1>具身智能 · Embodied AI<br><span style="font-size:1.1rem" class="sub">Mathematical foundations &amp; reinforcement learning</span></h1>
+<p>Embodied AI studies agents that have a <b>body</b> (a robot arm, a legged robot, a drone) and learn by <b>sensing, acting and getting feedback</b> in the physical world. The core loop is: observe → decide → act → the world changes → observe again. That loop is exactly what reinforcement learning (RL) formalises, and the body and world are described by geometry and dynamics.</p>
+
+<h2>1. What math to learn (suggested order)</h2>
+<div class="grid">
+<div class="card"><h3>① Linear algebra</h3><small>States, sensors, neural nets</small><ul><li>Vectors, norms, dot product</li><li>Matrices, rank, inverse, eigen/SVD</li><li>Positive definite matrices, projections</li></ul><span class="f">Ax = λx · A = UΣVᵀ</span></div>
+<div class="card"><h3>② Calculus &amp; optimization</h3><small>How learning happens</small><ul><li>Gradient, Jacobian, Hessian, chain rule</li><li>Gradient descent, SGD, Adam</li><li>Convexity, Lagrange multipliers</li></ul><span class="f">θ ← θ − η∇L(θ)</span></div>
+<div class="card"><h3>③ Probability &amp; statistics</h3><small>Noise, uncertainty, estimation</small><ul><li>Random variables, expectation, variance</li><li>Bayes, Gaussians, MLE</li><li>KL divergence, Markov property</li></ul><span class="f">P(A|B)=P(B|A)P(A)/P(B)</span></div>
+<div class="card"><h3>④ Geometry &amp; kinematics</h3><small>Describing the body</small><ul><li>Rotations SO(3), poses SE(3)</li><li>Quaternions, Euler angles</li><li>Forward / inverse kinematics, Jacobian</li></ul><span class="f">T = [R t; 0 1]</span></div>
+<div class="card"><h3>⑤ Dynamics &amp; control</h3><small>How the body moves</small><ul><li>ODEs, state space, stability</li><li>PID, LQR, MPC</li><li>Lagrangian mechanics</li></ul><span class="f">ẋ = Ax + Bu · M(q)q̈ + C q̇ + g = τ</span></div>
+<div class="card"><h3>⑥ Reinforcement learning</h3><small>Learning behaviour from reward</small><ul><li>MDPs, return, Bellman equations</li><li>Q-learning, policy gradient, actor-critic, PPO</li><li>Exploration, sim-to-real</li></ul><span class="f">G = Σ γᵗ rₜ</span></div>
+</div>
+<p class="sub">Later extras: information theory, Kalman/particle filters, SLAM, optimal control, and deep-learning theory (transformers, diffusion policies).</p>
+
+<h2>2. Reinforcement learning in 5 minutes</h2>
+<div class="card">
+<p><b>Setup.</b> An agent in state <code>s</code> takes action <code>a</code>, the environment returns reward <code>r</code> and next state <code>s′</code>. This is a <b>Markov decision process</b> (S, A, P, R, γ). The goal is a policy π(a|s) that maximises the expected discounted return.</p>
+<span class="f">G_t = r_t + γ r_{t+1} + γ² r_{t+2} + …  (0 ≤ γ &lt; 1)</span>
+<p><b>Value functions.</b> V<sup>π</sup>(s) = E[G | s], Q<sup>π</sup>(s,a) = E[G | s,a]. They obey the <b>Bellman equations</b>:</p>
+<span class="f">V*(s) = max_a Σ_{s′} P(s′|s,a) [ r + γ V*(s′) ]</span>
+<p><b>Main algorithm families.</b></p>
+<ul><li><b>Value-based</b> (Q-learning, DQN): <code>Q(s,a) ← Q + α [ r + γ max Q(s′,·) − Q ]</code>. Off-policy.</li>
+<li><b>Policy-gradient</b> (REINFORCE): <code>∇J = E[ ∇log π(a|s) · A(s,a) ]</code>.</li>
+<li><b>Actor-critic</b> (A2C, SAC, PPO): actor = policy, critic = value estimate. PPO clips the probability ratio so each update stays small; it is the workhorse for robot locomotion.</li>
+<li><b>Model-based / MPC</b>: learn or use a dynamics model and plan.</li></ul>
+<p><b>Why embodiment makes it hard.</b> Real robots are slow and fragile, so we train in simulation and use <b>domain randomization</b> to transfer to reality (sim-to-real). Rewards are sparse, states are only partially observed, and safety matters.</p>
+</div>
+
+<h2>3. Quiz: 100 questions per topic</h2>
+<p class="sub">Each topic has 100 questions: conceptual ones plus numeric ones whose numbers are generated, so they differ from question to question. Order is shuffled every run.</p>
+<div class="tabs" id="tabs"></div>
+<div class="card" id="qbox"></div>
+</main>
+<script>
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1)),pick=(r,a)=>a[Math.floor(r()*a.length)];
+const f=x=>String(Math.round(x*1000)/1000);
+function mc(q,c,ds,e){c=String(c);let o=[...new Set(ds.map(String))].filter(x=>x!==c);for(const p of["None of these","Cannot be determined","Undefined"]){if(o.length>=3)break;if(!o.includes(p))o.push(p)}return{q,c,o:o.slice(0,3),e}}
+function nm(q,c,ds,e){const s=new Set();[...ds,c+1,c-1,c*2,c+2,c-2,-c,c+3].forEach(d=>{d=f(d);if(d!==f(c))s.add(d)});return mc(q,f(c),[...s].slice(0,3),e)}
+const V=(a,b)=>`(${f(a)}, ${f(b)})`;
+const T=[
+{n:"Linear algebra",
+C:[["A matrix Q is orthogonal if","QᵀQ = I",["Q = Qᵀ always","det Q = 0","every entry is 0 or 1"],"Orthogonal matrices preserve lengths and angles; rotation matrices are orthogonal."],
+["In the SVD A = UΣVᵀ, the singular values are","non-negative numbers on the diagonal of Σ",["the eigenvalues of U","always equal to the eigenvalues of A","complex numbers"],"Σ is diagonal with σ₁ ≥ σ₂ ≥ … ≥ 0."],
+["Ax = λx with x ≠ 0 means","x is an eigenvector of A with eigenvalue λ",["x is in the null space of A","λ is the rank of A","A is singular"],"Eigenvectors keep their direction under A."],
+["The rank of a matrix equals","the number of linearly independent columns",["the number of rows","its trace","its largest eigenvalue"],"Row rank = column rank."],
+["A real symmetric matrix always has","real eigenvalues and orthogonal eigenvectors",["complex eigenvalues","zero determinant","only positive eigenvalues"],"This is the spectral theorem."],
+["A is positive definite if xᵀAx is","> 0 for all x ≠ 0",["< 0 for all x","= 0 for all x","> 0 only for some x"],"Positive definite ⇒ all eigenvalues > 0; used in LQR costs and covariances."],
+["The Jacobian of a robot arm maps","joint velocities to end-effector velocity",["torques to positions","pose to joint angles","rewards to actions"],"v = J(q) q̇."],
+["PCA directions are","top eigenvectors of the covariance matrix",["random unit vectors","rows of the identity","the smallest singular vectors"],"They capture the directions of greatest variance."]],
+G:[r=>{const a=[ri(r,1,5),ri(r,-3,4),ri(r,1,4)],b=[ri(r,1,5),ri(r,-3,4),ri(r,1,4)];return nm(`Compute a·b for a = (${a}) and b = (${b}).`,a[0]*b[0]+a[1]*b[1]+a[2]*b[2],[a[0]*b[0]+a[1]*b[1]-a[2]*b[2],a[0]+b[0]+a[1]+b[1]+a[2]+b[2]],"Sum of component products.")},
+r=>{const[a,b,c,d]=[1,2,3,4].map(()=>ri(r,-3,5));return nm(`Determinant of [[${a}, ${b}], [${c}, ${d}]]?`,a*d-b*c,[a*d+b*c,a*d,b*c],"det = ad − bc.")},
+r=>{const[a,b,c,d,x,y]=[1,2,3,4,5,6].map(()=>ri(r,-2,4));return mc(`Compute A v for A = [[${a}, ${b}], [${c}, ${d}]], v = (${x}, ${y}).`,V(a*x+b*y,c*x+d*y),[V(a*x+c*y,b*x+d*y),V(a*y+b*x,c*y+d*x),V(c*x+d*y,a*x+b*y)],"Each output entry is a row dotted with v.")},
+r=>{const k=ri(r,1,8);return nm(`Euclidean norm of the vector (${3*k}, ${4*k})?`,5*k,[7*k,25*k*k,k],"√(9k²+16k²) = 5k.")},
+r=>{const[a,b,c,d]=[1,2,3,4].map(()=>ri(r,-3,6));return nm(`Sum of the eigenvalues of [[${a}, ${b}], [${c}, ${d}]]?`,a+d,[a*d-b*c,a*d,b+c],"Sum of eigenvalues = trace.")},
+r=>{const a=ri(r,1,4),b=ri(r,1,4),k=ri(r,2,4);return nm(`Rank of [[${a}, ${b}], [${k*a}, ${k*b}]]?`,1,[],"Row 2 is a multiple of row 1.")},
+r=>{const a=ri(r,-4,6),b=ri(r,-4,6);return nm(`Largest eigenvalue of the diagonal matrix diag(${a}, ${b})?`,Math.max(a,b),[Math.min(a,b),a+b,a*b],"Eigenvalues of a diagonal matrix are its diagonal entries.")}]},
+{n:"Calculus & optimization",
+C:[["The gradient ∇f points in the direction of","steepest ascent of f",["steepest descent of f","zero change of f","the nearest minimum"],"Gradient descent moves along −∇f."],
+["Backpropagation is an application of","the chain rule",["integration by parts","the mean value theorem","Lagrange multipliers"],"Gradients are multiplied backwards through layers."],
+["At a local minimum of a smooth f","∇f = 0 and the Hessian is positive semidefinite",["∇f is maximal","the Hessian is negative definite","f = 0"],"First- and second-order conditions."],
+["For a convex function","every local minimum is a global minimum",["there is never a minimum","the Hessian is negative","gradient descent always diverges"],"Convexity makes optimization well behaved."],
+["On f(x)=x², gradient descent with a too-large learning rate (η > 1)","diverges",["converges faster","converges to a maximum","stays at x₀"],"x ← (1−2η)x; |1−2η| > 1 when η > 1."],
+["Lagrange multipliers are used to","optimise subject to equality constraints",["compute integrals","invert matrices","sample random numbers"],"∇f = λ∇g at the constrained optimum."],
+["Newton's method for optimisation uses","the Hessian (second derivatives)",["only the sign of the gradient","random restarts only","the dataset mean"],"Step: x ← x − H⁻¹∇f."],
+["Stochastic gradient descent estimates the gradient","from a random mini-batch",["from the second derivative","exactly over all data","using no data"],"Cheaper, noisier updates."]],
+G:[r=>{const a=ri(r,1,4),n=ri(r,2,4),c=ri(r,1,3);return nm(`If f(x) = ${a}x^${n}, what is f′(${c})?`,a*n*c**(n-1),[a*c**(n-1),a*n*c**n,n*c**(n-1)],"Power rule: a·n·x^(n−1).")},
+r=>{const a=ri(r,1,4),b=ri(r,1,4),p=ri(r,-3,3),q=ri(r,-3,3);return mc(`Gradient of f(x,y) = ${a}x² + ${b}y² at (${p}, ${q})?`,V(2*a*p,2*b*q),[V(a*p,b*q),V(2*a*q,2*b*p),V(2*a*p*p,2*b*q*q)],"∇f = (2ax, 2by).")},
+r=>{const a=ri(r,1,3),x=ri(r,2,6),lr=pick(r,[.1,.2,.25]);return nm(`One gradient-descent step on f(x) = ${a}x² from x₀ = ${x} with learning rate ${lr}: x₁ = ?`,x-lr*2*a*x,[x+lr*2*a*x,x-lr*a*x,x-2*a*x],"x₁ = x₀ − η f′(x₀), f′ = 2ax.")},
+r=>{const a=ri(r,1,3),b=ri(r,0,3),n=ri(r,2,3),c=ri(r,0,2);return nm(`d/dx (${a}x + ${b})^${n} at x = ${c}?`,n*a*(a*c+b)**(n-1),[n*(a*c+b)**(n-1),a*(a*c+b)**n,n*a*(a*c+b)**n],"Chain rule: n·a·(ax+b)^(n−1).")},
+r=>{const a=ri(r,1,4),k=ri(r,1,5);return nm(`The minimiser of f(x) = ${a}x² − ${2*a*k}x is x = ?`,k,[2*k,a*k,-k],"f′ = 2ax − 2ak = 0 ⇒ x = k.")},
+r=>{const a=ri(r,1,5),p=ri(r,1,4),q=ri(r,1,4);return nm(`For f(x,y) = xy² + ${a}x, find ∂f/∂x at (${p}, ${q}).`,q*q+a,[2*p*q,q*q,p*q+a],"∂/∂x treats y as constant: y² + a.")},
+r=>{const a=ri(r,1,4),c=ri(r,1,4);return nm(`If f(x) = ${a}x³, then f″(${c}) = ?`,6*a*c,[3*a*c*c,6*a,6*a*c*c],"f″ = 6ax.")}]},
+{n:"Probability & statistics",
+C:[["The law of total expectation says","E[X] = E[E[X | Y]]",["E[X] = Var(X)","E[XY] = E[X]E[Y] always","E[X] = P(X)"],"Average the conditional means over Y."],
+["The Markov property says the next state depends on","only the current state",["the entire history","only the first state","the reward only"],"The foundation of MDPs."],
+["Bayes' theorem gives","P(A|B) = P(B|A)P(A)/P(B)",["P(A|B) = P(A)P(B)","P(A|B) = P(B|A)","P(A|B) = P(A)+P(B)"],"It updates beliefs given evidence."],
+["A Gaussian distribution is fully determined by","its mean and covariance",["its median only","its maximum only","its sample size"],"Kalman filters rely on this."],
+["Maximum likelihood estimation chooses parameters that","maximise the probability of the observed data",["minimise the data","equal the prior","maximise the variance"],"θ̂ = argmax p(data | θ)."],
+["KL divergence KL(p‖q) is","≥ 0 and 0 only when p = q",["always negative","symmetric in p and q","bounded by 1"],"It measures how different two distributions are; used in PPO/TRPO."],
+["The law of large numbers states the sample mean","converges to the expectation",["converges to zero","equals the median","diverges"],"More samples → better estimates."],
+["For independent X and Y, Var(X+Y) =","Var(X) + Var(Y)",["Var(X)·Var(Y)","Var(X) − Var(Y)","E[X]+E[Y]"],"Covariance is zero when independent."]],
+G:[r=>{const p=pick(r,[1,2,5,10])/100,s=pick(r,[.9,.95,.99]),fp=pick(r,[.05,.1]);const post=p*s/(p*s+(1-p)*fp);return nm(`A test has sensitivity ${s}, false-positive rate ${fp}, and the condition has prevalence ${p}. P(condition | positive) ≈ ? (3 decimals)`,Math.round(post*1000)/1000,[s,p,Math.round(p*s*1000)/1000],"Bayes: p·s / (p·s + (1−p)·fp).")},
+r=>{const x=[ri(r,0,4),ri(r,5,8),ri(r,9,12)],pr=pick(r,[[.2,.3,.5],[.5,.25,.25],[.1,.6,.3]]);return nm(`X takes values ${x} with probabilities ${pr}. E[X] = ?`,x[0]*pr[0]+x[1]*pr[1]+x[2]*pr[2],[(x[0]+x[1]+x[2])/3,x[1],x[2]],"E[X] = Σ x·P(x).")},
+r=>{const p=ri(r,1,9)/10;return nm(`Variance of a Bernoulli(${p}) variable?`,p*(1-p),[p,p*p,1-p],"Var = p(1−p).")},
+r=>{const a=ri(r,1,3),b=ri(r,1,3),x=ri(r,1,4),y=ri(r,1,4);return nm(`X, Y independent with Var X = ${x}, Var Y = ${y}. Var(${a}X + ${b}Y) = ?`,a*a*x+b*b*y,[a*x+b*y,(a*x+b*y)**2,a*a*x*b*b*y],"Var(aX+bY) = a²VarX + b²VarY.")},
+r=>{const n=ri(r,10,50),p=ri(r,1,9)/10;return nm(`Mean of Binomial(n=${n}, p=${p})?`,n*p,[n*p*(1-p),n/p,n+p],"E = np.")},
+r=>{const s=ri(r,2,12),w=6-Math.abs(s-7);return mc(`Probability that two fair dice sum to ${s}?`,`${w}/36`,[`${w+1}/36`,`${w+2}/36`,`${w}/12`],`There are ${w} ways out of 36.`)},
+r=>{const p=pick(r,[.2,.4,.5,.6,.8]),q=pick(r,[.2,.4,.5,.6,.8]);return nm(`A and B independent, P(A)=${p}, P(B)=${q}. P(A ∪ B) = ?`,p+q-p*q,[p*q,p+q,Math.max(p,q)],"P(A∪B) = P(A)+P(B)−P(A)P(B).")}]},
+{n:"Geometry & kinematics",
+C:[["A 3D rotation matrix R satisfies","RᵀR = I and det R = +1",["det R = −1","R = Rᵀ","R has trace 0"],"This defines SO(3)."],
+["An SE(3) pose is usually stored as","a 4×4 homogeneous matrix [R t; 0 1]",["a 2×2 matrix","a single angle","a probability vector"],"It combines rotation and translation."],
+["Gimbal lock happens in","Euler-angle representations",["unit quaternions","rotation matrices","homogeneous transforms"],"Two rotation axes align and one DOF is lost."],
+["Unit quaternions represent rotations","without gimbal lock",["only in 2D","only with translations","using 9 parameters"],"Compact, smooth interpolation (slerp)."],
+["Forward kinematics computes","end-effector pose from joint angles",["joint angles from pose","torques from rewards","gradients of the loss"],"Product of link transforms."],
+["Inverse kinematics can have","multiple, one, or no solutions",["always exactly one solution","never any solution","only complex solutions"],"Think elbow-up vs elbow-down."],
+["3D rotations about different axes","generally do not commute",["always commute","commute only in 2D","are always identity"],"R₁R₂ ≠ R₂R₁."],
+["How many independent parameters does a 3D rotation have?","3",["9","6","4"],"9 matrix entries minus 6 orthogonality constraints."]],
+G:[r=>{const x=ri(r,-4,5),y=ri(r,-4,5),k=pick(r,[90,180,270]);const o=k==90?V(-y,x):k==180?V(-x,-y):V(y,-x);return mc(`Rotate the point (${x}, ${y}) counter-clockwise by ${k}° about the origin.`,o,[V(y,-x),V(-y,x),V(x,-y),V(-x,-y)],"R(90°) = [[0,−1],[1,0]]; apply it repeatedly.")},
+r=>{const l1=ri(r,1,3),l2=ri(r,1,3),a=pick(r,[0,90,180]),b=pick(r,[0,90,-90]),c=d=>Math.cos(d*Math.PI/180),s=d=>Math.sin(d*Math.PI/180);const x=Math.round(l1*c(a)+l2*c(a+b)),y=Math.round(l1*s(a)+l2*s(a+b));return mc(`Planar 2-link arm, lengths ${l1} and ${l2}, joint angles θ₁=${a}°, θ₂=${b}° (relative). End-effector (x, y)?`,V(x,y),[V(y,x),V(-x,-y),V(l1+l2,0)],"x = l₁cosθ₁ + l₂cos(θ₁+θ₂), y = l₁sinθ₁ + l₂sin(θ₁+θ₂).")},
+r=>{const x=ri(r,1,4),y=ri(r,1,4),tx=ri(r,1,3),ty=ri(r,1,3);return mc(`Rotate (${x}, ${y}) by 90° CCW, then translate by (${tx}, ${ty}). Result?`,V(-y+tx,x+ty),[V(-(y+ty),x+tx),V(x+tx,y+ty),V(-y,x)],"Order matters: rotate first, then add t.")},
+r=>{const n=ri(r,1,5);return nm(`A free rigid body in 3D (6 DOF) has ${n} independent constraints. Remaining DOF?`,6-n,[n,6+n,3],"6 − constraints.")},
+r=>{const a=ri(r,1,6),b=ri(r,1,6);return nm(`A differential-drive robot has wheel speeds ${2*a} m/s and ${2*b} m/s. Its forward speed is (m/s)?`,a+b,[2*a+2*b,a*b,Math.abs(a-b)],"v = (v_L + v_R)/2.")},
+r=>{const d=pick(r,[30,45,60,90,120,135,150]),m={30:"π/6",45:"π/4",60:"π/3",90:"π/2",120:"2π/3",135:"3π/4",150:"5π/6"};return mc(`${d}° in radians?`,m[d],Object.values(m).filter(v=>v!==m[d]).sort(()=>r()-.5).slice(0,3),"rad = deg·π/180.")}]},
+{n:"Dynamics & control",
+C:[["A linear system ẋ = Ax is stable if","all eigenvalues of A have negative real part",["A is symmetric","det A = 0","all entries of A are positive"],"Solutions behave like e^{λt}."],
+["LQR minimises","a quadratic cost on state and control effort",["the number of joints","the sample variance","the policy entropy"],"J = ∫ xᵀQx + uᵀRu dt."],
+["The integral term in a PID controller","removes steady-state error",["makes the system faster to react to noise","predicts future error","sets the sampling rate"],"It accumulates past error."],
+["The Lagrangian is","L = T − V (kinetic minus potential energy)",["L = T + V","L = F·m","L = ∇f"],"Euler–Lagrange equations give the equations of motion."],
+["The manipulator equation M(q)q̈ + C(q,q̇)q̇ + g(q) = τ relates","joint torques to joint motion",["images to labels","rewards to values","poses to quaternions"],"M is the inertia matrix."],
+["Explicit Euler integration is","first-order accurate and can be unstable for large steps",["exact for any step","unconditionally stable","fourth-order accurate"],"Error ∝ dt."],
+["A system is controllable if","inputs can steer the state to any target",["it has no noise","all eigenvalues are real","the cost is convex"],"Kalman rank condition."],
+["An underdamped system (ζ < 1)","oscillates with decaying amplitude",["never moves","grows without bound","does not oscillate"],"Typical of springs without enough damping."]],
+G:[r=>{const a=ri(r,1,4),x=pick(r,[1,2,5,10]),dt=pick(r,[.1,.2,.5]);return nm(`ẋ = −${a}x, x₀ = ${x}. One explicit-Euler step with dt = ${dt}: x₁ = ?`,x*(1-a*dt),[x*(1+a*dt),x*a*dt,x*(1-a)],"x₁ = x₀ + dt·ẋ = x₀(1 − a·dt).")},
+r=>{const m=ri(r,1,5),w=ri(r,2,5);return nm(`Mass ${m} kg on a spring k = ${m*w*w} N/m. Natural frequency ω = √(k/m) (rad/s)?`,w,[w*w,m*w,w+m],"ω = √(k/m).")},
+r=>{const a=ri(r,1,5)*pick(r,[-1,1]);return mc(`For ẋ = ${a}x, the state as t → ∞:`,a<0?"Decays to zero":"Grows without bound",["Oscillates forever","Stays constant",a<0?"Grows without bound":"Decays to zero"],"x(t) = x₀e^{at}; stable iff a < 0.")},
+r=>{const kp=ri(r,1,6),kd=ri(r,1,4),e=ri(r,-3,4),d=ri(r,-3,4);return nm(`PD control u = −Kp·e − Kd·ė with Kp=${kp}, Kd=${kd}, e=${e}, ė=${d}. u = ?`,-kp*e-kd*d,[kp*e+kd*d,-kp*e+kd*d,-kp*d-kd*e],"Plug into the formula.")},
+r=>{const m=ri(r,1,6),a=ri(r,1,6);return nm(`A force of ${m*a} N acts on a ${m} kg mass. Acceleration (m/s²)?`,a,[m*a*m,m,m*a],"a = F/m.")},
+r=>{const a=pick(r,[.25,.5,2,4,5]);return nm(`ẋ = −${a}x has time constant τ = ?`,1/a,[a,2*a,1/(2*a)],"τ = 1/a: x(t)=x₀e^{−t/τ}.")},
+r=>{const v=ri(r,0,5),a=2*ri(r,1,3),t=ri(r,1,4);return nm(`Start at speed ${v} m/s, constant acceleration ${a} m/s². Distance in ${t} s?`,v*t+a*t*t/2,[v*t+a*t*t,v*t+a*t,a*t*t/2+v],"s = v₀t + ½at².")}]},
+{n:"Reinforcement learning",
+C:[["An MDP is defined by","(S, A, P, R, γ)",["(X, Y, Z)","(θ, η, λ)","(Q, K, V)"],"States, actions, transitions, rewards, discount."],
+["The Bellman optimality equation for V*(s) is","V*(s) = max_a Σ P(s′|s,a)[r + γV*(s′)]",["V*(s) = r only","V*(s) = Σ_a π(a|s)","V*(s) = γ·max r"],"Optimal value = best action's expected return."],
+["Q-learning is","off-policy",["on-policy","unsupervised","a policy-gradient method"],"It learns Q* while following any behaviour policy."],
+["SARSA is","on-policy",["off-policy","model-based","only for continuous actions"],"It updates using the action actually taken next."],
+["The policy gradient theorem states","∇J = E[∇log π(a|s) · Q(s,a)]",["∇J = E[Q]","∇J = ∇π","∇J = γ"],"Increase the probability of high-value actions."],
+["PPO limits update size by","clipping the probability ratio",["removing the critic","using a larger learning rate","ignoring rewards"],"ratio = π_new / π_old, clipped to [1−ε, 1+ε]."],
+["The exploration–exploitation trade-off is about","trying new actions vs using the best known one",["train vs test data split","speed vs memory","sim vs real clocks"],"ε-greedy and entropy bonuses help exploration."],
+["Domain randomization helps sim-to-real by","training on varied simulated physics so the policy is robust",["making the simulator identical to reality","removing the reward","using fewer states"],"Mass, friction, latency, etc. are randomised."],
+["With γ close to 0 the agent is","myopic (values immediate reward)",["far-sighted","random","unable to learn"],"Future rewards are heavily discounted."],
+["In actor-critic methods the critic","estimates a value function to guide the actor",["chooses the action directly","simulates physics","stores the replay buffer"],"It reduces gradient variance."]],
+G:[r=>{const x=[ri(r,0,9),ri(r,0,9),ri(r,0,9)],g=pick(r,[.5,.9]);return nm(`Rewards r₁=${x[0]}, r₂=${x[1]}, r₃=${x[2]}, γ=${g}. Return G = r₁+γr₂+γ²r₃ = ?`,x[0]+g*x[1]+g*g*x[2],[x[0]+x[1]+x[2],x[0]+g*x[1]+g*x[2],g*x[0]+g*g*x[1]+g**3*x[2]],"Discount each later reward by another factor of γ.")},
+r=>{const q=ri(r,0,10),a=pick(r,[.1,.5]),rw=ri(r,0,10),g=pick(r,[.5,.9]),m=ri(r,0,10);return nm(`Q-learning: Q=${q}, α=${a}, r=${rw}, γ=${g}, max Q(s′,·)=${m}. New Q = ?`,q+a*(rw+g*m-q),[q+a*(rw+m-q),rw+g*m,q+a*(rw-q)],"Q ← Q + α(r + γ max Q′ − Q).")},
+r=>{const v=ri(r,0,10),rw=ri(r,0,5),g=pick(r,[.5,.9]),v2=ri(r,0,10);return nm(`TD error δ = r + γV(s′) − V(s) with r=${rw}, γ=${g}, V(s′)=${v2}, V(s)=${v}?`,rw+g*v2-v,[rw+v2-v,v-rw-g*v2,rw+g*v2],"The difference between target and current estimate.")},
+r=>{const g=pick(r,[.5,.8,.9,.95]),rw=ri(r,1,5);return nm(`Constant reward ${rw} per step forever, γ = ${g}. Return = ?`,rw/(1-g),[rw*(1+g),rw/g,rw*10],"Geometric series: r/(1−γ).")},
+r=>{const p=pick(r,[[.5,.5],[.25,.75],[.2,.8],[.1,.9]]),q=[ri(r,0,10),ri(r,0,10)];return nm(`Policy π = ${p} over two actions with Q-values ${q}. V(s) = Σ π(a)Q(s,a) = ?`,p[0]*q[0]+p[1]*q[1],[Math.max(...q),(q[0]+q[1])/2+1,q[0]+q[1]],"Policy-weighted average of Q.")},
+r=>{const e=pick(r,[.1,.2,.4]),A=pick(r,[2,4,5]);return nm(`ε-greedy with ε=${e} and ${A} actions. P(choose the greedy action) = ?`,1-e+e/A,[1-e,e/A,1],"Greedy w.p. 1−ε plus a share of the random pick.")},
+r=>{const q=ri(r,0,10),v=ri(r,0,10);return nm(`Q(s,a)=${q}, V(s)=${v}. Advantage A(s,a) = ?`,q-v,[v-q,q+v,q*v],"A = Q − V.")},
+r=>{const g=pick(r,[.5,.9,.95,.99]);return nm(`Rule of thumb: effective horizon ≈ 1/(1−γ). For γ = ${g}, it is about ... steps`,Math.round(1/(1-g)),[Math.round(1/g),Math.round(g*100),Math.round(1/(1-g))*2],"1/(1−γ).")}]}
+];
+function bank(k){const t=T[k];return Array.from({length:100},(_,i)=>{const r=rng(i*7919+k*104729+1);let q;if(i<t.C.length){const c=t.C[i];q=mc(c[0],c[1],c[2],c[3])}else q=t.G[(i-t.C.length)%t.G.length](r);const opts=[q.c,...q.o];for(let j=3;j>0;j--){const m=Math.floor(r()*(j+1));[opts[j],opts[m]]=[opts[m],opts[j]]}q.opts=opts;return q})}
+let cur=0,Q=[],idx=0,score=0,done=false;
+const tabs=document.getElementById("tabs"),box=document.getElementById("qbox");
+T.forEach((t,k)=>{const b=document.createElement("button");b.textContent=t.n;b.onclick=()=>start(k);tabs.appendChild(b)});
+function start(k){cur=k;[...tabs.children].forEach((b,i)=>b.classList.toggle("on",i==k));const r=rng(Date.now());Q=bank(k).sort(()=>r()-.5);idx=0;score=0;show()}
+function show(){if(idx>=100){box.innerHTML=`<h3>${T[cur].n}: finished</h3><p>Score: <b>${score} / 100</b> (${score}%)</p><button onclick="start(${cur})">Try again (new order)</button>`;return}
+done=false;const q=Q[idx];box.innerHTML=`<div class="meta"><span>${T[cur].n}: question ${idx+1} / 100</span><span>Score ${score}</span></div><div class="bar"><i style="width:${idx}%"></i></div><p><b></b></p><div id="os"></div><div id="exp" hidden></div><p><button id="nx" hidden>Next ›</button></p>`;
+box.querySelector("b").textContent=q.q;const os=box.querySelector("#os");
+q.opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>pickOpt(b,o);os.appendChild(b)})}
+function pickOpt(b,o){if(done)return;done=true;const q=Q[idx];if(o===q.c)score++;[...box.querySelectorAll(".opt")].forEach(x=>{if(x.textContent===q.c)x.classList.add("right");else if(x===b)x.classList.add("wrong")});const e=box.querySelector("#exp");e.hidden=false;e.textContent=(o===q.c?"Correct. ":"Not quite. ")+q.e;const n=box.querySelector("#nx");n.hidden=false;n.textContent=idx==99?"Finish":"Next ›";n.onclick=()=>{idx++;show()}}
+box.innerHTML='<p class="sub">Pick a topic above to start its 100-question quiz.</p>';
+</script></body></html>
